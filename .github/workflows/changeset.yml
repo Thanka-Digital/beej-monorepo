@@ -7,99 +7,128 @@ on:
   workflow_dispatch:
     inputs:
       type:
-        description: |
-          The SemVer type <major|minor|patch> to use manually by
-          overriding the label type
+        description: SemVer bump to apply
         required: true
-        default: "patch"
+        default: patch
+        type: choice
+        options: [patch, minor, major]
       name:
-        description: |
-          The package name to use when running manually. If not specified, it will
-          be determined by looking at the closest package.json to the first changed
-          file.
+        description: Package name to bump (defaults to packages with changed files)
         required: false
       summary:
-        description: The changeset summary to use when running manually.
+        description: Changeset summary
         required: false
+
+permissions: {}
+
+concurrency:
+  group: changeset-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   changeset:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
-      pull-requests: write
 
     steps:
-      - name: Checkout in the repository
+      # TODO: pin to a commit SHA (run `npx pinact run` or let Dependabot do it)
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: true
-          token: ${{ secrets.GH_PAT }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-      - name: Setup node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: "pnpm"
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Determine Label Type
-        id: vars
+      - name: Generate changeset file
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          INPUT_TYPE: ${{ github.event.inputs.type }}
+          INPUT_NAME: ${{ github.event.inputs.name }}
+          INPUT_SUMMARY: ${{ github.event.inputs.summary }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "LABEL_TYPE=${{ github.event.inputs.type }}" >> $GITHUB_ENV
-            echo "SUMMARY=${{ github.event.inputs.summary }}" >> $GITHUB_ENV
+          set -euo pipefail
+
+          # ---- Bump type, summary and file name ----
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            BUMP="$INPUT_TYPE"
+            SUMMARY="${INPUT_SUMMARY:-Manual changeset}"
+            FILENAME=".changeset/automation-manual-$(date +%s).md"
           else
-            # Extracts first matching semver label from the PR event context
-            LABEL=$(jq --raw-output '.pull_request.labels[].name | select(. == "major" or . == "minor" or . == "patch")' "$GITHUB_EVENT_PATH" | head -n 1)
-            # Fallback to patch if no matching label is found yet
-            if [ -z "$LABEL" ]; then LABEL="patch"; fi
-            echo "LABEL_TYPE=$LABEL" >> $GITHUB_ENV
-            echo "SUMMARY=${{ github.event.pull_request.title }}" >> $GITHUB_ENV
+            LABELS=$(jq -r '.pull_request.labels[].name' "$GITHUB_EVENT_PATH")
+            if   grep -qx 'major' <<< "$LABELS"; then BUMP=major
+            elif grep -qx 'minor' <<< "$LABELS"; then BUMP=minor
+            else BUMP=patch
+            fi
+            SUMMARY="$PR_TITLE"
+            # One stable file per PR, so every push overwrites instead of piling up
+            FILENAME=".changeset/automation-pr-${PR_NUMBER}.md"
           fi
 
-      - name: Generate Native Changeset File
-        run: |
-          mkdir -p .changeset
-          FILENAME=".changeset/automation-$(date +%s).md"
+          case "$BUMP" in
+            major|minor|patch) ;;
+            *) echo "Invalid bump type" >&2; exit 1 ;;
+          esac
 
-          echo "---" > $FILENAME
+          # Single plain line only
+          SUMMARY=$(printf '%s' "$SUMMARY" | tr -d '\r' | head -n 1)
 
-          # Find unique package subdirectories that have modified files
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            CHANGED_PKGS=$(git diff --name-only origin/${{ github.base_ref }}...HEAD | grep '^packages/' | cut -d'/' -f2 | sort -u)
+          # ---- Which packages changed ----
+          PKGS=""
+          if [ -n "${INPUT_NAME:-}" ]; then
+            if ! [[ "$INPUT_NAME" =~ ^@?[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)?$ ]]; then
+              echo "Invalid package name" >&2
+              exit 1
+            fi
+            PKGS="$INPUT_NAME"
           else
-            CHANGED_PKGS=$(git diff --name-only HEAD~1...HEAD | grep '^packages/' | cut -d'/' -f2 | sort -u)
-          fi
+            if [ "$EVENT_NAME" = "pull_request" ]; then
+              DIFF=$(git diff --name-only "origin/${BASE_REF}...HEAD")
+            else
+              DIFF=$(git diff --name-only HEAD~1...HEAD)
+            fi
 
-          if [ -z "$CHANGED_PKGS" ]; then
-            # Fallback to core CLI if files were changed globally outside of packages folder
-            echo '"@thanka-digital/beej-cli": "${{ env.LABEL_TYPE }}"' >> $FILENAME
-          else
-            for pkg in $CHANGED_PKGS; do
-              if [ -f "packages/$pkg/package.json" ]; then
-                # Read true scoped package name natively using jq
-                PKG_NAME=$(jq -r '.name' "packages/$pkg/package.json")
-                if [ ! -z "$PKG_NAME" ] && [ "$PKG_NAME" != "null" ]; then
-                  echo "\"$PKG_NAME\": \"${{ env.LABEL_TYPE }}\"" >> $FILENAME
+            while IFS= read -r dir; do
+              if [ -n "$dir" ] && [ -f "packages/$dir/package.json" ]; then
+                name=$(jq -r '.name // empty' "packages/$dir/package.json")
+                if [ -n "$name" ]; then
+                  PKGS+="$name"$'\n'
                 fi
               fi
-            done
+            done < <(printf '%s\n' "$DIFF" | grep '^packages/' | cut -d/ -f2 | sort -u || true)
           fi
 
-          echo "---" >> $FILENAME
-          echo "" >> $FILENAME
-          echo "${{ env.SUMMARY }}" >> $FILENAME
+          # Docs/CI-only changes don't need a release
+          if [ -z "$PKGS" ]; then
+            echo "No publishable package changed; skipping changeset."
+            exit 0
+          fi
 
-          echo "✅ Flawlessly generated changeset file:"
-          cat $FILENAME
+          # ---- Write the changeset ----
+          mkdir -p .changeset
+          {
+            echo "---"
+            while IFS= read -r pkg; do
+              if [ -n "$pkg" ]; then
+                printf '"%s": %s\n' "$pkg" "$BUMP"
+              fi
+            done <<< "$PKGS"
+            echo "---"
+            echo
+            printf '%s\n' "$SUMMARY"
+          } > "$FILENAME"
 
-      - name: Commit Changes
+          echo "Generated $FILENAME:"
+          cat "$FILENAME"
+
+      # TODO: pin to a commit SHA
+      - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: auto-generate changeset version metadata [skip ci]"
