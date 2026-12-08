@@ -1,5 +1,11 @@
 # @beej/ui
 
+## 0.0.7
+
+### Patch Changes
+
+- a3af356: chore: update pnpm workspace configuration with new dependencies and overrides
+
 ## 0.0.6
 
 ### Patch Changes
