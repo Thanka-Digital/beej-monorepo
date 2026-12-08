@@ -27,10 +27,8 @@
     "@babel/parser": "^7.29.7",
     "@babel/types": "^7.29.7",
     "@clack/prompts": "^0.7.0",
-    "ast-types": "^0.14.2",
     "commander": "^12.1.0",
     "picocolors": "^1.1.1",
-    "recast": "^0.23.11",
     "zod": "^4.6.7"
   },
   "devDependencies": {
