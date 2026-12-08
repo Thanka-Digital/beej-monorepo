@@ -2,103 +2,123 @@ import path from "node:path";
 import { addImportDeclaration, wrapJsxElement } from "./utils/ast-utils.js";
 import {
   addCatalogDependencies,
-  copyTemplateFiles,
+  copyLayer,
   finalizePackageJson,
-  getTemplateRoot,
 } from "./utils/fs-utils.js";
-import { PACKAGE_MANIFEST } from "./utils/manifest.js";
-import { loadCatalog } from "./catalog.js";
+import { resolveSelection } from "./registry/resolve.js";
+import { loadRegistry, Registry } from "./registry/load.js";
+import { existsSync } from "node:fs";
 
 export interface ScaffoldOptions {
+  projectName: string;
   targetDir: string;
   framework: string;
-  uiLibrary: string;
-  stateManagement: string;
-  apiLibrary: string;
+  features: string[];
   onProgress?: (message: string) => void;
 }
 
-const FEATURE_DIR: Record<string, string> = {
-  chakra: "ui/chakra",
-  mantine: "ui/mantine",
-  tailwindcss: "ui/tailwindcss",
-  jotai: "state/jotai",
-  redux: "state/redux",
-  zustand: "state/zustand",
-};
-
-export async function scaffold(opts: ScaffoldOptions): Promise<void> {
-  const { targetDir, framework, uiLibrary, stateManagement, apiLibrary } = opts;
+export async function scaffold(
+  opts: ScaffoldOptions,
+  reg: Registry = loadRegistry(),
+): Promise<void> {
   const log = opts.onProgress ?? (() => {});
-  // const templateDir = getPackageTemplatePath(framework, "templates");
-  const root = getTemplateRoot();
-  const featureFiles = (id: string) =>
-    path.join(root, "features", FEATURE_DIR[id], "files");
+  const features = resolveSelection(reg, opts.framework, opts.features);
+  const fw = reg.frameworks.find((f) => f.id === opts.framework)!;
+  const claimed = new Map<string, string>();
 
-  // * Copying the base framework template
-  await copyTemplateFiles(
-    path.join(root, "frameworks", framework, "base"),
-    targetDir,
-  );
+  await copyLayer(path.join(fw.dir, "base"), opts.targetDir, "base", claimed);
   log("Base template files scaffolded successfully!");
 
-  const targetPackageJson = path.join(targetDir, "package.json");
-  const targetAppTsx = path.join(targetDir, "src", "App.tsx");
-
-  // * Check for state managment option and apply files accordingly
-  if (stateManagement !== "none") {
-    await copyTemplateFiles(featureFiles(stateManagement), targetDir);
+  const pkgPath = path.join(opts.targetDir, "package.json");
+  for (const feature of features) {
+    log(`Configuring ${feature.label}....`);
+    for (const sub of ["files", `files.${fw.id}`]) {
+      const src = path.join(feature.dir, sub);
+      if (existsSync(src))
+        await copyLayer(src, opts.targetDir, feature.id, claimed);
+    }
+    await addCatalogDependencies(pkgPath, feature);
   }
 
-  if (stateManagement === "jotai") {
-    log("Configuring Jotai state management...");
-
-    await addImportDeclaration(targetAppTsx, "./provider/JotaiProvider", [
-      "JotaiProvider",
+  const appTsx = path.join(opts.targetDir, "src", "App.tsx");
+  const withProvider = features
+    .filter((f) => f.provider)
+    .sort((a, b) => a.provider!.order - b.provider!.order);
+  for (const f of withProvider) {
+    await addImportDeclaration(appTsx, f.provider!.from, [
+      f.provider!.component,
     ]);
-    await wrapJsxElement(targetAppTsx, "h1", "JotaiProvider");
-  } else if (stateManagement === "zustand") {
-    log("Configuring Zustand...");
-  } else if (stateManagement === "redux") {
-    log("Configuring Zustand...");
-
-    await addImportDeclaration(targetAppTsx, "./provider/ReduxProvider", [
-      "ReduxProvider",
-    ]);
-    await wrapJsxElement(targetAppTsx, "h1", "ReduxProvider");
+    await wrapJsxElement(appTsx, "h1", f.provider!.component);
   }
 
-  if (stateManagement !== "none") {
-    await addCatalogDependencies(
-      targetPackageJson,
-      PACKAGE_MANIFEST[stateManagement],
-    );
-  }
+  // const root = getTemplateRoot();
+  // const featureFiles = (id: string) =>
+  //   path.join(root, "features", FEATURE_DIR[id], "files");
 
-  // * Copying files as per the UI library option selection
-  await copyTemplateFiles(featureFiles(uiLibrary), targetDir);
-  if (uiLibrary === "mantine") {
-    log("Configuring Mantine UI Library...");
+  // // * Copying the base framework template
+  // await copyTemplateFiles(
+  //   path.join(root, "frameworks", framework, "base"),
+  //   targetDir,
+  // );
+  // log("Base template files scaffolded successfully!");
 
-    await addImportDeclaration(targetAppTsx, "./provider/MantineProvider", [
-      "MProvider",
-    ]);
-    await wrapJsxElement(targetAppTsx, "h1", "MProvider");
-  } else if (uiLibrary === "chakra") {
-    log("Configuring Chakra UI Library...");
+  // const targetPackageJson = path.join(targetDir, "package.json");
+  // const targetAppTsx = path.join(targetDir, "src", "App.tsx");
 
-    await addImportDeclaration(targetAppTsx, "./provider/ChakraProvider", [
-      "CProvider",
-    ]);
-    await wrapJsxElement(targetAppTsx, "h1", "CProvider");
-  }
-  await addCatalogDependencies(targetPackageJson, PACKAGE_MANIFEST[uiLibrary]);
+  // // * Check for state managment option and apply files accordingly
+  // if (stateManagement !== "none") {
+  //   await copyTemplateFiles(featureFiles(stateManagement), targetDir);
+  // }
 
-  if (apiLibrary === "axios") {
-    log("Configuring Axios API clients...");
-  }
+  // if (stateManagement === "jotai") {
+  //   log("Configuring Jotai state management...");
 
-  await addCatalogDependencies(targetPackageJson, PACKAGE_MANIFEST[apiLibrary]);
+  //   await addImportDeclaration(targetAppTsx, "./provider/JotaiProvider", [
+  //     "JotaiProvider",
+  //   ]);
+  //   await wrapJsxElement(targetAppTsx, "h1", "JotaiProvider");
+  // } else if (stateManagement === "zustand") {
+  //   log("Configuring Zustand...");
+  // } else if (stateManagement === "redux") {
+  //   log("Configuring Zustand...");
 
-  await finalizePackageJson(targetPackageJson, loadCatalog());
+  //   await addImportDeclaration(targetAppTsx, "./provider/ReduxProvider", [
+  //     "ReduxProvider",
+  //   ]);
+  //   await wrapJsxElement(targetAppTsx, "h1", "ReduxProvider");
+  // }
+
+  // if (stateManagement !== "none") {
+  //   await addCatalogDependencies(
+  //     targetPackageJson,
+  //     PACKAGE_MANIFEST[stateManagement],
+  //   );
+  // }
+
+  // // * Copying files as per the UI library option selection
+  // await copyTemplateFiles(featureFiles(uiLibrary), targetDir);
+  // if (uiLibrary === "mantine") {
+  //   log("Configuring Mantine UI Library...");
+
+  //   await addImportDeclaration(targetAppTsx, "./provider/MantineProvider", [
+  //     "MProvider",
+  //   ]);
+  //   await wrapJsxElement(targetAppTsx, "h1", "MProvider");
+  // } else if (uiLibrary === "chakra") {
+  //   log("Configuring Chakra UI Library...");
+
+  //   await addImportDeclaration(targetAppTsx, "./provider/ChakraProvider", [
+  //     "CProvider",
+  //   ]);
+  //   await wrapJsxElement(targetAppTsx, "h1", "CProvider");
+  // }
+  // await addCatalogDependencies(targetPackageJson, PACKAGE_MANIFEST[uiLibrary]);
+
+  // if (apiLibrary === "axios") {
+  //   log("Configuring Axios API clients...");
+  // }
+
+  // await addCatalogDependencies(targetPackageJson, PACKAGE_MANIFEST[apiLibrary]);
+
+  await finalizePackageJson(pkgPath, reg.catalog);
 }

@@ -1,13 +1,15 @@
 import path from "node:path";
 import { getTemplateRoot } from "./utils/fs-utils.js";
-import { readFileSync } from "node:fs";
+import { readFile, readFileSync } from "node:fs";
 
 export type Catalog = Record<string, string>;
 
 export function loadCatalog(root = getTemplateRoot()): Catalog {
   const file = path.join(root, "catalog", "package.json");
+  const parsedPkg = JSON.parse(readFileSync(file, "utf-8"));
   const deps: Catalog = {
-    ...JSON.parse(readFileSync(file, "utf-8")).dependencies,
+    ...parsedPkg.dependencies,
+    ...parsedPkg.devDependencies,
   };
   for (const [name, range] of Object.entries(deps)) {
     if (range.startsWith("contains:")) {

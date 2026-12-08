@@ -8,6 +8,7 @@ import {
   spinner,
   note,
   confirm,
+  isCancel,
 } from "@clack/prompts";
 import color from "picocolors";
 import { Command } from "commander";
@@ -17,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { promises as fs } from "node:fs";
 import { resolveTargetDir, validateProjectName } from "./utils/path-safety.js";
 import { scaffold } from "./scaffold.js";
+import { loadRegistry } from "./registry/load.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -53,65 +55,41 @@ async function main() {
     process.exit(0);
   }
 
-  // Selecting framework
-  const framework: string | symbol = await select({
+  const reg = loadRegistry();
+
+  //* Selecting the framework from the least of stable frameworks available
+  const frameworkId = await select({
     message: "Select a framework",
-    options: [
-      { value: "react-vite", label: "React (vite)" },
-      // { value: "@thanka-digital/beej-nextjs", label: "Next.js" },
-      // { value: "@thanka-digital/beej-vue", label: "Vue" },
-      // { value: "@thanka-digital/beej-nuxt", label: "Nuxt" },
-    ],
+    options: reg.frameworks
+      .filter((f) => f.status === "stable")
+      .map((f) => ({ value: f.id, label: f.label })),
   });
-
-  if (typeof framework === "symbol") {
+  if (isCancel(frameworkId)) {
     outro(color.red("❌ Operation cancelled."));
     process.exit(0);
   }
+  const fw = reg.frameworks.find((f) => f.id === frameworkId)!;
 
-  // Selecting the UI library
-  const uiLibrary: string | symbol = await select({
-    message: "Select UI library",
-    options: [
-      { value: "chakra", label: "Chakra UI" },
-      { value: "tailwindcss", label: "Tailwind Css" },
-      { value: "mantine", label: "Mantine" },
-    ],
-  });
+  //* Selecting available features according to the choosen framework
+  const choosenFeatures: string[] = [];
+  for (const category of fw.categories) {
+    const options = reg.features
+      .filter(
+        (f) =>
+          f.category === category.id &&
+          f.frameworks.includes(fw.id) &&
+          !f.hidden,
+      )
+      .map((f) => ({ value: f.id, label: f.label }));
+    if (!category.required)
+      options.unshift({ value: "none", label: category.noneLabel ?? "none" });
 
-  if (typeof uiLibrary === "symbol") {
-    outro(color.red("❌ Operation cancelled."));
-    process.exit(0);
-  }
-
-  // Selecting the state management library
-  const stateManagement: string | symbol = await select({
-    message: "Select a state management library:",
-    options: [
-      { value: "none", label: "React Context" },
-      { value: "zustand", label: "Zustand" },
-      { value: "jotai", label: "Jotai" },
-      { value: "redux", label: "Redux" },
-    ],
-  });
-
-  if (typeof stateManagement === "symbol") {
-    outro(color.red("Operation cancelled."));
-    process.exit(0);
-  }
-
-  // Selecting the API management library
-  const apiLibrary: string | symbol = await select({
-    message: "Select an API management library:",
-    options: [
-      { value: "axios", label: "Axios" },
-      { value: "react-query", label: "TanStack Query (React Query)" },
-    ],
-  });
-
-  if (typeof apiLibrary === "symbol") {
-    outro(color.red("Operation cancelled."));
-    process.exit(0);
+    const answer = await select({ message: category.prompt, options });
+    if (isCancel(answer)) {
+      outro(color.red("❌ Operation cancelled."));
+      process.exit(0);
+    }
+    if (answer !== "none") choosenFeatures.push(answer as string);
   }
 
   // * Scaffolding
@@ -187,11 +165,10 @@ async function main() {
 
   try {
     await scaffold({
+      projectName,
       targetDir,
-      framework: framework as string,
-      uiLibrary: uiLibrary as string,
-      stateManagement: stateManagement as string,
-      apiLibrary: apiLibrary as string,
+      framework: fw.id,
+      features: choosenFeatures,
       onProgress: (m) => s.message(m),
     });
     s.stop("Successfully created!");

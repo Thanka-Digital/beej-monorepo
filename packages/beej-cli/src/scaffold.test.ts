@@ -35,11 +35,10 @@ it.each(combos)("scaffolds $ui + $state + $api", async ({ ui, state, api }) => {
   const targetDir = path.join(dir, "app");
   try {
     await scaffold({
+      projectName: "beej-app",
       targetDir,
       framework: "react-vite",
-      uiLibrary: ui,
-      stateManagement: state,
-      apiLibrary: api,
+      features: [ui, ...(state === "none" ? [] : [state]), api],
     });
     const files = await walk(targetDir);
     // package.json is compared as parsed JSON so diffs show versions, not hashes

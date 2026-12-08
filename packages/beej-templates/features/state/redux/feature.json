@@ -1,0 +1,12 @@
+{
+  "id": "redux",
+  "category": "state",
+  "label": "Redux",
+  "frameworks": ["react-vite"],
+  "dependencies": ["@reduxjs/toolkit", "react-redux"],
+  "provider": {
+    "component": "ReduxProvider",
+    "from": "./provider/ReduxProvider",
+    "order": 10
+  }
+}

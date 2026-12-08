@@ -1,0 +1,7 @@
+{
+  "id": "zustand",
+  "category": "state",
+  "label": "Zustand",
+  "frameworks": ["react-vite"],
+  "dependencies": ["zustand"]
+}

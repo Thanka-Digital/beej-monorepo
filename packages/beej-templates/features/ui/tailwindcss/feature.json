@@ -1,0 +1,13 @@
+{
+  "id": "tailwindcss",
+  "category": "ui",
+  "label": "Tailwind Css",
+  "frameworks": ["react-vite"],
+  "dependencies": [
+    "@floating-ui/react",
+    "class-variance-authority",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "devDependencies": ["tailwindcss", "postcss", "autoprefixer"]
+}

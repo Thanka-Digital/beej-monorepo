@@ -1,0 +1,8 @@
+{
+  "id": "react-query",
+  "category": "api",
+  "label": "Tanstack Query (React Query)",
+  "frameworks": ["react-vite"],
+  "dependencies": ["@tanstack/react-query"],
+  "devDependencies": ["@tanstack/react-query-devtools"]
+}
