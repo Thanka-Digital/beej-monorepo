@@ -15,7 +15,7 @@ export default defineConfig({
   minify: true,
   shims: true,
   async onSuccess() {
-    for (const dir of ["frameworks", "features"]) {
+    for (const dir of ["frameworks", "features", "catalog"]) {
       await cp(
         path.join(templateSrc, dir),
         path.join("dist", "templates", dir),
