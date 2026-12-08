@@ -15,13 +15,6 @@ import { Command } from "commander";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promises as fs } from "node:fs";
-import {
-  copyTemplateFiles,
-  extendPackageJson,
-  getPackageTemplatePath,
-} from "./utils/fs-utils.js";
-import { addImportDeclaration, wrapJsxElement } from "./utils/ast-utils.js";
-import { PACKAGE_MANIFEST } from "./utils/manifest.js";
 import { resolveTargetDir, validateProjectName } from "./utils/path-safety.js";
 import { scaffold } from "./scaffold.js";
 
@@ -64,10 +57,10 @@ async function main() {
   const framework: string | symbol = await select({
     message: "Select a framework",
     options: [
-      { value: "@thanka-digital/beej-react", label: "React (vite)" },
-      { value: "@thanka-digital/beej-nextjs", label: "Next.js" },
-      { value: "@thanka-digital/beej-vue", label: "Vue" },
-      { value: "@thanka-digital/beej-nuxt", label: "Nuxt" },
+      { value: "react-vite", label: "React (vite)" },
+      // { value: "@thanka-digital/beej-nextjs", label: "Next.js" },
+      // { value: "@thanka-digital/beej-vue", label: "Vue" },
+      // { value: "@thanka-digital/beej-nuxt", label: "Nuxt" },
     ],
   });
 
@@ -188,8 +181,6 @@ async function main() {
       }
     }
   }
-
-  const templateDir = getPackageTemplatePath(framework, "templates");
 
   const s = spinner();
   s.start("Scaffolding your project...");
