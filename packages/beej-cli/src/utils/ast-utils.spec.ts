@@ -1,61 +1,72 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { Volume } from "memfs";
+import { vol } from "memfs";
 import { addImportDeclaration, wrapJsxElement } from "./ast-utils.js";
 
-const memoryStorage = vi.hoisted(() => {
-  return {
-    vol: new Volume(),
-  };
+vi.mock("node:fs", async () => {
+  const { fs } = await import("memfs");
+  return { default: fs, promises: fs.promises };
 });
 
-vi.mock("node:fs", () => {
-  return {
-    promises: memoryStorage.vol.promises,
-    default: memoryStorage.vol,
-  };
+const FILE = "/app/src/App.tsx";
+
+const SOURCE = `import "./App.css";
+
+function App() {
+  return (
+    <>
+      <h1>Hello World!</h1>
+    </>
+  );
+}
+
+export default App;
+`;
+
+const read = () => vol.readFileSync(FILE, "utf-8") as string;
+
+beforeEach(() => {
+  vol.reset();
+  vol.fromJSON({ [FILE]: SOURCE });
 });
 
-describe("AST Utilities Integration Pipeline", () => {
-  const mockPath = "/test-beej/src/main.tsx";
-
-  beforeEach(() => {
-    memoryStorage.vol.reset();
-
-    memoryStorage.vol.fromJSON({
-      [mockPath]: `import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App.tsx';
-
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);`,
-    });
+describe("addImportDeclaration", () => {
+  it("adds the import", async () => {
+    await addImportDeclaration(FILE, "./provider/JotaiProvider", [
+      "JotaiProvider",
+    ]);
+    expect(read()).toContain(
+      'import { JotaiProvider } from "./provider/JotaiProvider"',
+    );
   });
 
-  it("should cleanly insert a named import and wrap the target JSX element matching the snapshot", async () => {
-    await addImportDeclaration(mockPath, "jotai", ["Provider"]);
-    await wrapJsxElement(mockPath, "App", "Provider");
+  it("does not add the same import twice", async () => {
+    await addImportDeclaration(FILE, "./provider/JotaiProvider", [
+      "JotaiProvider",
+    ]);
+    await addImportDeclaration(FILE, "./provider/JotaiProvider", [
+      "JotaiProvider",
+    ]);
+    const importCount = (read().match(/^import /gm) ?? []).length;
+    expect(importCount).toBe(2); // the original ./App.css import + one provider import
+  });
+});
 
-    const generateCode = await memoryStorage.vol.promises.readFile(
-      mockPath,
-      "utf-8",
+describe("wrapJsxElement", () => {
+  it("wraps the target element", async () => {
+    await wrapJsxElement(FILE, "h1", "JotaiProvider");
+    expect(read()).toMatch(
+      /<JotaiProvider>[\s\S]*<h1>Hello World!<\/h1>[\s\S]*<\/JotaiProvider>/,
     );
+  });
 
-    expect(generateCode).toMatchInlineSnapshot(`
-      "import { Provider } from \\"jotai\\";
-      import React from 'react';
-      import ReactDOM from 'react-dom/client';
-      import App from './App.tsx';
+  it("does not wrap twice with the same wrapper", async () => {
+    await wrapJsxElement(FILE, "h1", "JotaiProvider");
+    await wrapJsxElement(FILE, "h1", "JotaiProvider");
+    expect((read().match(/<JotaiProvider>/g) ?? []).length).toBe(1);
+  });
 
-      ReactDOM.createRoot(document.getElementById('root')!).render(
-        <React.StrictMode>
-          <Provider>
-            <App />
-          </Provider>
-        </React.StrictMode>
-      );"
-      `);
+  it("leaves the file unchanged when the target element is missing", async () => {
+    await wrapJsxElement(FILE, "section", "JotaiProvider");
+    expect(read()).not.toContain("JotaiProvider");
   });
 });
