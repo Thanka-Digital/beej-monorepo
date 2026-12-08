@@ -1,0 +1,20 @@
+{
+  "id": "chakra",
+  "category": "ui",
+  "label": "Chakra UI",
+  "frameworks": ["react-vite"],
+  "dependencies": [
+    "@chakra-ui/react",
+    "@emotion/react",
+    "@emotion/styled",
+    "framer-motion",
+    "next-themes",
+    "iconsax-reactjs",
+    "react-icons"
+  ],
+  "provider": {
+    "component": "CProvider",
+    "from": "./provider/ChakraProvider",
+    "order": 20
+  }
+}

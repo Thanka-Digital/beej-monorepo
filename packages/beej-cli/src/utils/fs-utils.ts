@@ -1,37 +1,44 @@
 import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
-import { DependencyConfig } from "./manifest.js";
 import { fileURLToPath } from "node:url";
 import { resolveCatalogRefs, type Catalog } from "../catalog.js";
 
-/**
- * Recursively copies a directory's contents to a destination in parallel.
- * @param src The source template directory path
- * @param dest The target project directory path
- */
-export async function copyTemplateFiles(
+export async function copyLayer(
   src: string,
   dest: string,
+  owner: string,
+  claimed: Map<string, string>,
+  rel = "",
 ): Promise<void> {
   await fs.mkdir(dest, { recursive: true });
+  for (const entry of await fs.readdir(src, { withFileTypes: true })) {
+    const name =
+      entry.name === "_package.json"
+        ? "package.json"
+        : entry.name === "_gitignore"
+          ? ".gitignore"
+          : entry.name;
+    const relPath = path.posix.join(rel, name);
 
-  const entries = await fs.readdir(src, { withFileTypes: true });
-
-  await Promise.all(
-    entries.map(async (entry) => {
-      const srcPath = path.join(src, entry.name);
-
-      const targetName =
-        entry.name === "_package.json" ? "package.json" : entry.name;
-      const destPath = path.join(dest, targetName);
-
-      if (entry.isDirectory()) {
-        await copyTemplateFiles(srcPath, destPath);
-      } else {
-        await fs.copyFile(srcPath, destPath);
-      }
-    }),
-  );
+    if (entry.isDirectory()) {
+      await copyLayer(
+        path.join(src, entry.name),
+        path.join(dest, name),
+        owner,
+        claimed,
+        relPath,
+      );
+      continue;
+    }
+    const prev = claimed.get(relPath);
+    if (prev && prev !== "base" && prev !== owner) {
+      throw new Error(
+        `Template conflict: "${relPath}" is provided by both "${prev}" and "${owner}"`,
+      );
+    }
+    claimed.set(relPath, owner);
+    await fs.copyFile(path.join(src, entry.name), path.join(dest, name));
+  }
 }
 
 /**

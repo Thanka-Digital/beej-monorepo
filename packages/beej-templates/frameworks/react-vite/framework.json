@@ -1,0 +1,15 @@
+{
+  "id": "react-vite",
+  "label": "React (vite)",
+  "status": "stable",
+  "categories": [
+    { "id": "ui", "prompt": "Select UI library" },
+    {
+      "id": "state",
+      "prompt": "Select a state management library:",
+      "required": false,
+      "noneLabel": "React Context"
+    },
+    { "id": "api", "prompt": "Select an API management library:" }
+  ]
+}
