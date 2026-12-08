@@ -2,6 +2,7 @@ import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { DependencyConfig } from "./manifest.js";
 import { fileURLToPath } from "node:url";
+import { resolveCatalogRefs, type Catalog } from "../catalog.js";
 
 /**
  * Recursively copies a directory's contents to a destination in parallel.
@@ -36,30 +37,28 @@ export async function copyTemplateFiles(
 /**
  * Safely updates a target package.json file with new dependencies
  * @param targetPath Path to the generated project package.json
- * @param config Key-value object mapping library names to versions
+ * @param add Record of dependencies and devDependencies
  */
-export async function extendPackageJson(
+export async function addCatalogDependencies(
   targetPath: string,
-  config: DependencyConfig,
+  add: { dependencies?: string[]; devDependencies?: string[] },
 ): Promise<void> {
-  const content = await fs.readFile(targetPath, "utf-8");
-  const pkg = JSON.parse(content);
-
-  if (config.dependencies) {
-    pkg.dependencies = {
-      ...(pkg.dependencies || {}),
-      ...config.dependencies,
-    };
+  const pkg = JSON.parse(await fs.readFile(targetPath, "utf-8"));
+  for (const section of ["dependencies", "devDependencies"] as const) {
+    for (const name of add[section] ?? []) {
+      pkg[section] = { ...(pkg[section] ?? {}), [name]: "catalog:" };
+    }
   }
+  await fs.writeFile(targetPath, JSON.stringify(pkg, null, 2) + "\n", "utf-8");
+}
 
-  if (config.devDependencies) {
-    pkg.devDependencies = {
-      ...(pkg.devDependencies || {}),
-      ...config.devDependencies,
-    };
-  }
-
-  await fs.writeFile(targetPath, JSON.stringify(pkg, null, 2), "utf-8");
+export async function finalizePackageJson(
+  targetPath: string,
+  catalog: Catalog,
+): Promise<void> {
+  const pkg = JSON.parse(await fs.readFile(targetPath, "utf-8"));
+  resolveCatalogRefs(pkg, catalog);
+  await fs.writeFile(targetPath, JSON.stringify(pkg, null, 2) + "\n", "utf-8");
 }
 
 /** Finds the templates folder both when bundled (dist/templates) and when running from src in the monorepo. */
@@ -78,21 +77,3 @@ export function getTemplateRoot(): string {
   }
   return root;
 }
-
-// /**
-//  * Resovles the absolute path of the template file hosted inside an external
-//  * workspace or npm package
-//  *
-//  * @param packageName The name of the scoped package e.g. "@thanka-digital/beej-react"
-//  * @param relativeTemplatePath The relative path that is inside the package
-//  */
-// export function getPackageTemplatePath(
-//   packageName: string,
-//   relativeTemplatePath: string,
-// ) {
-//   const require = createRequire(import.meta.url);
-//   const packageEntryPath = require.resolve(packageName);
-//   const packageRootDir = path.dirname(path.dirname(packageEntryPath));
-
-//   return path.join(packageRootDir, relativeTemplatePath);
-// }
