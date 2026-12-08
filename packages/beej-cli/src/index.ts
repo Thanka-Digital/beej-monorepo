@@ -23,6 +23,7 @@ import {
 import { addImportDeclaration, wrapJsxElement } from "./utils/ast-utils.js";
 import { PACKAGE_MANIFEST } from "./utils/manifest.js";
 import { resolveTargetDir, validateProjectName } from "./utils/path-safety.js";
+import { scaffold } from "./scaffold.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -194,74 +195,14 @@ async function main() {
   s.start("Scaffolding your project...");
 
   try {
-    // * Copying the base framework template
-    await copyTemplateFiles(`${templateDir}/base`, targetDir);
-    s.message("Base template files scaffolded successfully!");
-
-    const targetPackageJson = path.join(targetDir, "package.json");
-    const targetAppTsx = path.join(targetDir, "src", "App.tsx");
-
-    // * Check for state managment option and apply files accordingly
-    if (stateManagement !== "none") {
-      await copyTemplateFiles(
-        `${templateDir}/extensions/${stateManagement}`,
-        targetDir,
-      );
-    }
-
-    if (stateManagement === "jotai") {
-      s.message("Configuring Jotai state management...");
-
-      await addImportDeclaration(targetAppTsx, "./provider/JotaiProvider", [
-        "JotaiProvider",
-      ]);
-      await wrapJsxElement(targetAppTsx, "h1", "JotaiProvider");
-    } else if (stateManagement === "zustand") {
-      s.message("Configuring Zustand...");
-    } else if (stateManagement === "redux") {
-      s.message("Configuring Zustand...");
-
-      await addImportDeclaration(targetAppTsx, "./provider/ReduxProvider", [
-        "ReduxProvider",
-      ]);
-      await wrapJsxElement(targetAppTsx, "h1", "ReduxProvider");
-    }
-
-    if (stateManagement !== "none") {
-      await extendPackageJson(
-        targetPackageJson,
-        PACKAGE_MANIFEST[stateManagement],
-      );
-    }
-
-    // * Copying files as per the UI library option selection
-    await copyTemplateFiles(
-      `${templateDir}/extensions/${uiLibrary}`,
+    await scaffold({
       targetDir,
-    );
-    if (uiLibrary === "mantine") {
-      s.message("Configuring Mantine UI Library...");
-
-      await addImportDeclaration(targetAppTsx, "./provider/MantineProvider", [
-        "MProvider",
-      ]);
-      await wrapJsxElement(targetAppTsx, "h1", "MProvider");
-    } else if (uiLibrary === "chakra") {
-      s.message("Configuring Chakra UI Library...");
-
-      await addImportDeclaration(targetAppTsx, "./provider/ChakraProvider", [
-        "CProvider",
-      ]);
-      await wrapJsxElement(targetAppTsx, "h1", "CProvider");
-    }
-    await extendPackageJson(targetPackageJson, PACKAGE_MANIFEST[uiLibrary]);
-
-    if (apiLibrary === "axios") {
-      s.message("Configuring Axios API clients...");
-    }
-
-    await extendPackageJson(targetPackageJson, PACKAGE_MANIFEST[apiLibrary]);
-
+      framework: framework as string,
+      uiLibrary: uiLibrary as string,
+      stateManagement: stateManagement as string,
+      apiLibrary: apiLibrary as string,
+      onProgress: (m) => s.message(m),
+    });
     s.stop("Successfully created!");
   } catch (error: any) {
     s.stop("Scaffolding failed.");
