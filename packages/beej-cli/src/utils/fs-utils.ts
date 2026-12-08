@@ -1,7 +1,7 @@
-import { promises as fs } from "node:fs";
+import { existsSync, promises as fs } from "node:fs";
 import path from "node:path";
 import { DependencyConfig } from "./manifest.js";
-import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 /**
  * Recursively copies a directory's contents to a destination in parallel.
@@ -62,20 +62,37 @@ export async function extendPackageJson(
   await fs.writeFile(targetPath, JSON.stringify(pkg, null, 2), "utf-8");
 }
 
-/**
- * Resovles the absolute path of the template file hosted inside an external
- * workspace or npm package
- *
- * @param packageName The name of the scoped package e.g. "@thanka-digital/beej-react"
- * @param relativeTemplatePath The relative path that is inside the package
- */
-export function getPackageTemplatePath(
-  packageName: string,
-  relativeTemplatePath: string,
-) {
-  const require = createRequire(import.meta.url);
-  const packageEntryPath = require.resolve(packageName);
-  const packageRootDir = path.dirname(path.dirname(packageEntryPath));
+/** Finds the templates folder both when bundled (dist/templates) and when running from src in the monorepo. */
+export function getTemplateRoot(): string {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.join(here, "templates"),
+    path.resolve(here, "../../../beej-templates"),
+  ];
+  const root = candidates.find((c) => existsSync(path.join(c, "frameworks")));
 
-  return path.join(packageRootDir, relativeTemplatePath);
+  if (!root) {
+    throw new Error(
+      `Template files not found. Looked in:\n${candidates.join("\n")}`,
+    );
+  }
+  return root;
 }
+
+// /**
+//  * Resovles the absolute path of the template file hosted inside an external
+//  * workspace or npm package
+//  *
+//  * @param packageName The name of the scoped package e.g. "@thanka-digital/beej-react"
+//  * @param relativeTemplatePath The relative path that is inside the package
+//  */
+// export function getPackageTemplatePath(
+//   packageName: string,
+//   relativeTemplatePath: string,
+// ) {
+//   const require = createRequire(import.meta.url);
+//   const packageEntryPath = require.resolve(packageName);
+//   const packageRootDir = path.dirname(path.dirname(packageEntryPath));
+
+//   return path.join(packageRootDir, relativeTemplatePath);
+// }

@@ -16,8 +16,7 @@
     "beej": "./dist/index.js"
   },
   "files": [
-    "dist",
-    "../templates"
+    "dist"
   ],
   "scripts": {
     "build": "tsup",
@@ -28,7 +27,6 @@
     "@babel/parser": "^7.29.7",
     "@babel/types": "^7.29.7",
     "@clack/prompts": "^0.7.0",
-    "@thanka-digital/beej-react": "workspace:*",
     "ast-types": "^0.14.2",
     "commander": "^12.1.0",
     "picocolors": "^1.1.1",

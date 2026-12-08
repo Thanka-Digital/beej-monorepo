@@ -3,7 +3,7 @@ import { addImportDeclaration, wrapJsxElement } from "./utils/ast-utils.js";
 import {
   copyTemplateFiles,
   extendPackageJson,
-  getPackageTemplatePath,
+  getTemplateRoot,
 } from "./utils/fs-utils.js";
 import { PACKAGE_MANIFEST } from "./utils/manifest.js";
 
@@ -16,13 +16,29 @@ export interface ScaffoldOptions {
   onProgress?: (message: string) => void;
 }
 
+const FEATURE_DIR: Record<string, string> = {
+  chakra: "ui/chakra",
+  mantine: "ui/mantine",
+  tailwindcss: "ui/tailwindcss",
+  jotai: "state/jotai",
+  redux: "state/redux",
+  zustand: "state/zustand",
+};
+
 export async function scaffold(opts: ScaffoldOptions): Promise<void> {
   const { targetDir, framework, uiLibrary, stateManagement, apiLibrary } = opts;
   const log = opts.onProgress ?? (() => {});
-  const templateDir = getPackageTemplatePath(framework, "templates");
+  // const templateDir = getPackageTemplatePath(framework, "templates");
+  const root = getTemplateRoot();
+  const featureFiles = (id: string) =>
+    path.join(root, "features", FEATURE_DIR[id], "files");
 
   // * Copying the base framework template
-  await copyTemplateFiles(`${templateDir}/base`, targetDir);
+  // await copyTemplateFiles(`${templateDir}/base`, targetDir);
+  await copyTemplateFiles(
+    path.join(root, "frameworks", framework, "base"),
+    targetDir,
+  );
   log("Base template files scaffolded successfully!");
 
   const targetPackageJson = path.join(targetDir, "package.json");
@@ -30,10 +46,11 @@ export async function scaffold(opts: ScaffoldOptions): Promise<void> {
 
   // * Check for state managment option and apply files accordingly
   if (stateManagement !== "none") {
-    await copyTemplateFiles(
-      `${templateDir}/extensions/${stateManagement}`,
-      targetDir,
-    );
+    // await copyTemplateFiles(
+    //   `${templateDir}/extensions/${stateManagement}`,
+    //   targetDir,
+    // );
+    await copyTemplateFiles(featureFiles(stateManagement), targetDir);
   }
 
   if (stateManagement === "jotai") {
@@ -62,7 +79,8 @@ export async function scaffold(opts: ScaffoldOptions): Promise<void> {
   }
 
   // * Copying files as per the UI library option selection
-  await copyTemplateFiles(`${templateDir}/extensions/${uiLibrary}`, targetDir);
+  // await copyTemplateFiles(`${templateDir}/extensions/${uiLibrary}`, targetDir);
+  await copyTemplateFiles(featureFiles(uiLibrary), targetDir);
   if (uiLibrary === "mantine") {
     log("Configuring Mantine UI Library...");
 
