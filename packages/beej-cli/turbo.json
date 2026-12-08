@@ -1,0 +1,12 @@
+{
+  "extends": ["//"],
+  "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".evn*",
+        "$TURBO_ROOT$/packages/beej-templates/**"
+      ]
+    }
+  }
+}

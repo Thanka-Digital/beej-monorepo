@@ -36,7 +36,7 @@ it.each(combos)("scaffolds $ui + $state + $api", async ({ ui, state, api }) => {
   try {
     await scaffold({
       targetDir,
-      framework: "@thanka-digital/beej-react",
+      framework: "react-vite",
       uiLibrary: ui,
       stateManagement: state,
       apiLibrary: api,
