@@ -1,5 +1,11 @@
 # @beej/eslint-config
 
+## 0.0.2
+
+### Patch Changes
+
+- a3af356: chore: update pnpm workspace configuration with new dependencies and overrides
+
 ## 0.0.1
 
 ### Patch Changes
