@@ -1,0 +1,12 @@
+{
+  "id": "jotai",
+  "category": "state",
+  "label": "Jotai",
+  "frameworks": ["react-vite"],
+  "dependencies": ["jotai"],
+  "provider": {
+    "component": "JotaiProvider",
+    "from": "./provider/JotaiProvider",
+    "order": 10
+  }
+}

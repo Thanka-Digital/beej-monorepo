@@ -1,0 +1,14 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`loads and validates every descriptor 1`] = `
+[
+  "api/axios",
+  "api/react-query",
+  "state/jotai",
+  "state/redux",
+  "state/zustand",
+  "ui/chakra",
+  "ui/mantine",
+  "ui/tailwindcss",
+]
+`;
