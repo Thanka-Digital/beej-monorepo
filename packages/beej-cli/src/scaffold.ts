@@ -1,11 +1,13 @@
 import path from "node:path";
 import { addImportDeclaration, wrapJsxElement } from "./utils/ast-utils.js";
 import {
+  addCatalogDependencies,
   copyTemplateFiles,
-  extendPackageJson,
+  finalizePackageJson,
   getTemplateRoot,
 } from "./utils/fs-utils.js";
 import { PACKAGE_MANIFEST } from "./utils/manifest.js";
+import { loadCatalog } from "./catalog.js";
 
 export interface ScaffoldOptions {
   targetDir: string;
@@ -34,7 +36,6 @@ export async function scaffold(opts: ScaffoldOptions): Promise<void> {
     path.join(root, "features", FEATURE_DIR[id], "files");
 
   // * Copying the base framework template
-  // await copyTemplateFiles(`${templateDir}/base`, targetDir);
   await copyTemplateFiles(
     path.join(root, "frameworks", framework, "base"),
     targetDir,
@@ -46,10 +47,6 @@ export async function scaffold(opts: ScaffoldOptions): Promise<void> {
 
   // * Check for state managment option and apply files accordingly
   if (stateManagement !== "none") {
-    // await copyTemplateFiles(
-    //   `${templateDir}/extensions/${stateManagement}`,
-    //   targetDir,
-    // );
     await copyTemplateFiles(featureFiles(stateManagement), targetDir);
   }
 
@@ -72,14 +69,13 @@ export async function scaffold(opts: ScaffoldOptions): Promise<void> {
   }
 
   if (stateManagement !== "none") {
-    await extendPackageJson(
+    await addCatalogDependencies(
       targetPackageJson,
       PACKAGE_MANIFEST[stateManagement],
     );
   }
 
   // * Copying files as per the UI library option selection
-  // await copyTemplateFiles(`${templateDir}/extensions/${uiLibrary}`, targetDir);
   await copyTemplateFiles(featureFiles(uiLibrary), targetDir);
   if (uiLibrary === "mantine") {
     log("Configuring Mantine UI Library...");
@@ -96,11 +92,13 @@ export async function scaffold(opts: ScaffoldOptions): Promise<void> {
     ]);
     await wrapJsxElement(targetAppTsx, "h1", "CProvider");
   }
-  await extendPackageJson(targetPackageJson, PACKAGE_MANIFEST[uiLibrary]);
+  await addCatalogDependencies(targetPackageJson, PACKAGE_MANIFEST[uiLibrary]);
 
   if (apiLibrary === "axios") {
     log("Configuring Axios API clients...");
   }
 
-  await extendPackageJson(targetPackageJson, PACKAGE_MANIFEST[apiLibrary]);
+  await addCatalogDependencies(targetPackageJson, PACKAGE_MANIFEST[apiLibrary]);
+
+  await finalizePackageJson(targetPackageJson, loadCatalog());
 }
