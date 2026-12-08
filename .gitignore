@@ -27,7 +27,7 @@ beej-app
 out/
 build
 dist
-
+*.tgz
 
 # Debug
 npm-debug.log*

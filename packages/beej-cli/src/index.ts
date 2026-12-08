@@ -1,6 +1,14 @@
 #!/usr/bin/env node
 
-import { intro, outro, text, select, spinner, note } from "@clack/prompts";
+import {
+  intro,
+  outro,
+  text,
+  select,
+  spinner,
+  note,
+  confirm,
+} from "@clack/prompts";
 import color from "picocolors";
 import { Command } from "commander";
 
@@ -14,6 +22,7 @@ import {
 } from "./utils/fs-utils.js";
 import { addImportDeclaration, wrapJsxElement } from "./utils/ast-utils.js";
 import { PACKAGE_MANIFEST } from "./utils/manifest.js";
+import { resolveTargetDir, validateProjectName } from "./utils/path-safety.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,7 +49,8 @@ async function main() {
     placeholder: "beej-app",
     defaultValue: "beej-app",
     validate(value) {
-      if (/[A-Z]/.test(value)) return "Project name must be lowercase.";
+      if (!value) return;
+      return validateProjectName(value);
     },
   });
 
@@ -111,7 +121,13 @@ async function main() {
   }
 
   // * Scaffolding
-  const targetDir = path.resolve(process.cwd(), projectName as string);
+  let targetDir: string;
+  try {
+    targetDir = resolveTargetDir(process.cwd(), projectName as string);
+  } catch (err: any) {
+    outro(color.red(`❌ ${err.message}`));
+    process.exit(1);
+  }
 
   let directoryExists = false;
   try {
@@ -150,6 +166,14 @@ async function main() {
     }
 
     if (existingFolderAction === "overwrite") {
+      const sure = await confirm({
+        message: `This will permanently delete ${targetDir}. Continue?`,
+        initialValue: false,
+      });
+      if (sure !== true) {
+        outro(color.red("❌ Operation cancelled."));
+        process.exit(0);
+      }
       const cleanSpinner = spinner();
       cleanSpinner.start("Clearing existing directory structure...");
 

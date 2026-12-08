@@ -3,45 +3,55 @@ name: Bump version of packages
 on:
   push:
     branches:
-      - dev
       - main
+
+# Never run two releases at once, and never cancel one mid-publish.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   version-and-publish:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: write
-      id-token: write
-      pull-requests: write
+      contents: write # push the version branch and tags
+      pull-requests: write # open/update the "Version Packages" PR
+      id-token: write # npm trusted publishing (OIDC) + provenance
 
     steps:
-      - name: Checkout in the repository
+      # TODO: pin every action below to a commit SHA
+      - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          persist-credentials: true
-          token: ${{ secrets.GH_PAT }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+
       - name: Setup node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: "pnpm"
           registry-url: "https://registry.npmjs.org"
-      - name: Install dependencies
-        run: pnpm install
 
-      - name: Build Monorepo Workspaces
+      - name: Update npm
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build monorepo workspaces
         run: pnpm build
 
-      - name: Create Release Pull Request or publish
+      - name: Create release PR or publish
         uses: changesets/action@v1
         with:
-          branch: ${{ github.ref_name }}
           version: pnpm changeset version
           publish: pnpm changeset publish
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"
