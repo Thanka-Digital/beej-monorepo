@@ -57,6 +57,7 @@ exports[`scaffolds 'chakra' + 'jotai' + 'axios' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -147,6 +148,7 @@ exports[`scaffolds 'chakra' + 'jotai' + 'react-query' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -235,6 +237,7 @@ exports[`scaffolds 'chakra' + 'none' + 'axios' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -322,6 +325,7 @@ exports[`scaffolds 'chakra' + 'none' + 'react-query' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -414,6 +418,7 @@ exports[`scaffolds 'chakra' + 'redux' + 'axios' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
       "react-redux": "^9.1.0",
     },
     "devDependencies": {
@@ -506,6 +511,7 @@ exports[`scaffolds 'chakra' + 'redux' + 'react-query' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
       "react-redux": "^9.1.0",
     },
     "devDependencies": {
@@ -596,6 +602,7 @@ exports[`scaffolds 'chakra' + 'zustand' + 'axios' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
       "zustand": "^4.5.0",
     },
     "devDependencies": {
@@ -685,6 +692,7 @@ exports[`scaffolds 'chakra' + 'zustand' + 'react-query' 1`] = `
       "next-themes": "^0.4.6",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "react-icons": "^5.7.0",
       "zustand": "^4.5.0",
     },
     "devDependencies": {
@@ -745,8 +753,8 @@ exports[`scaffolds 'mantine' + 'jotai' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "axios": "^1.7.0",
       "jotai": "^2.11.0",
       "react": "^19.2.6",
@@ -766,6 +774,8 @@ exports[`scaffolds 'mantine' + 'jotai' + 'axios' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -809,8 +819,8 @@ exports[`scaffolds 'mantine' + 'jotai' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "@tanstack/react-query": "^5.25.0",
       "jotai": "^2.11.0",
       "react": "^19.2.6",
@@ -831,6 +841,8 @@ exports[`scaffolds 'mantine' + 'jotai' + 'react-query' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -872,8 +884,8 @@ exports[`scaffolds 'mantine' + 'none' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "axios": "^1.7.0",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
@@ -892,6 +904,8 @@ exports[`scaffolds 'mantine' + 'none' + 'axios' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -933,8 +947,8 @@ exports[`scaffolds 'mantine' + 'none' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "@tanstack/react-query": "^5.25.0",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
@@ -954,6 +968,8 @@ exports[`scaffolds 'mantine' + 'none' + 'react-query' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -998,8 +1014,8 @@ exports[`scaffolds 'mantine' + 'redux' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "@reduxjs/toolkit": "^2.2.0",
       "axios": "^1.7.0",
       "react": "^19.2.6",
@@ -1020,6 +1036,8 @@ exports[`scaffolds 'mantine' + 'redux' + 'axios' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1064,8 +1082,8 @@ exports[`scaffolds 'mantine' + 'redux' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "@reduxjs/toolkit": "^2.2.0",
       "@tanstack/react-query": "^5.25.0",
       "react": "^19.2.6",
@@ -1087,6 +1105,8 @@ exports[`scaffolds 'mantine' + 'redux' + 'react-query' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1129,8 +1149,8 @@ exports[`scaffolds 'mantine' + 'zustand' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "axios": "^1.7.0",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
@@ -1150,6 +1170,8 @@ exports[`scaffolds 'mantine' + 'zustand' + 'axios' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1192,8 +1214,8 @@ exports[`scaffolds 'mantine' + 'zustand' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
-      "@mantine/core": "^7.17.0",
-      "@mantine/hooks": "^7.17.0",
+      "@mantine/core": "^9.9.0",
+      "@mantine/hooks": "^9.9.0",
       "@tanstack/react-query": "^5.25.0",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
@@ -1214,6 +1236,8 @@ exports[`scaffolds 'mantine' + 'zustand' + 'react-query' 1`] = `
       "eslint-plugin-react-hooks": "^7.1.1",
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
+      "postcss-preset-mantine": "^1.18.0",
+      "postcss-simple-vars": "^7.0.1",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1265,10 +1289,14 @@ exports[`scaffolds 'tailwindcss' + 'jotai' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "axios": "^1.7.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "jotai": "^2.11.0",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "tailwind-merge": "^3.7.3",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -1286,7 +1314,7 @@ exports[`scaffolds 'tailwindcss' + 'jotai' + 'axios' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1338,10 +1366,14 @@ exports[`scaffolds 'tailwindcss' + 'jotai' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "@tanstack/react-query": "^5.25.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "jotai": "^2.11.0",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "tailwind-merge": "^3.7.3",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -1360,7 +1392,7 @@ exports[`scaffolds 'tailwindcss' + 'jotai' + 'react-query' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1410,9 +1442,13 @@ exports[`scaffolds 'tailwindcss' + 'none' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "axios": "^1.7.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "tailwind-merge": "^3.7.3",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -1430,7 +1466,7 @@ exports[`scaffolds 'tailwindcss' + 'none' + 'axios' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1480,9 +1516,13 @@ exports[`scaffolds 'tailwindcss' + 'none' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "@tanstack/react-query": "^5.25.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "tailwind-merge": "^3.7.3",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -1501,7 +1541,7 @@ exports[`scaffolds 'tailwindcss' + 'none' + 'react-query' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1554,11 +1594,15 @@ exports[`scaffolds 'tailwindcss' + 'redux' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "@reduxjs/toolkit": "^2.2.0",
       "axios": "^1.7.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
       "react-redux": "^9.1.0",
+      "tailwind-merge": "^3.7.3",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -1576,7 +1620,7 @@ exports[`scaffolds 'tailwindcss' + 'redux' + 'axios' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1629,11 +1673,15 @@ exports[`scaffolds 'tailwindcss' + 'redux' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "@reduxjs/toolkit": "^2.2.0",
       "@tanstack/react-query": "^5.25.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
       "react-redux": "^9.1.0",
+      "tailwind-merge": "^3.7.3",
     },
     "devDependencies": {
       "@babel/core": "^7.29.0",
@@ -1652,7 +1700,7 @@ exports[`scaffolds 'tailwindcss' + 'redux' + 'react-query' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1703,9 +1751,13 @@ exports[`scaffolds 'tailwindcss' + 'zustand' + 'axios' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "axios": "^1.7.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "tailwind-merge": "^3.7.3",
       "zustand": "^4.5.0",
     },
     "devDependencies": {
@@ -1724,7 +1776,7 @@ exports[`scaffolds 'tailwindcss' + 'zustand' + 'axios' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",
@@ -1775,9 +1827,13 @@ exports[`scaffolds 'tailwindcss' + 'zustand' + 'react-query' 1`] = `
   },
   "packageJson": {
     "dependencies": {
+      "@floating-ui/react": "^0.27.20",
       "@tanstack/react-query": "^5.25.0",
+      "class-variance-authority": "^0.7.1",
+      "clsx": "^2.1.1",
       "react": "^19.2.6",
       "react-dom": "^19.2.6",
+      "tailwind-merge": "^3.7.3",
       "zustand": "^4.5.0",
     },
     "devDependencies": {
@@ -1797,7 +1853,7 @@ exports[`scaffolds 'tailwindcss' + 'zustand' + 'react-query' 1`] = `
       "eslint-plugin-react-refresh": "^0.5.2",
       "globals": "^17.6.0",
       "postcss": "^8.4.0",
-      "tailwindcss": "^3.4.0",
+      "tailwindcss": "^4.3.5",
       "typescript": "~6.0.2",
       "typescript-eslint": "^8.59.2",
       "vite": "^8.0.12",

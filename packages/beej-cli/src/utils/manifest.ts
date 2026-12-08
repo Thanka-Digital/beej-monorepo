@@ -20,8 +20,23 @@ export const PACKAGE_MANIFEST: Record<string, DependencyNames> = {
       "framer-motion",
       "next-themes",
       "iconsax-reactjs",
+      "react-icons",
     ],
   },
-  mantine: { dependencies: ["@mantine/core", "@mantine/hooks"] },
-  tailwindcss: { devDependencies: ["tailwindcss", "postcss", "autoprefixer"] },
+  mantine: {
+    dependencies: ["@mantine/core", "@mantine/hooks"],
+    devDependencies: ["postcss-preset-mantine", "postcss-simple-vars"],
+  },
+  tailwindcss: {
+    dependencies: [
+      "@floating-ui/react",
+      "class-variance-authority",
+      "clsx",
+      "tailwind-merge",
+    ],
+    devDependencies: ["tailwindcss", "postcss", "autoprefixer"],
+  },
+  "react-router": {
+    dependencies: ["react-router-dom"],
+  },
 };
