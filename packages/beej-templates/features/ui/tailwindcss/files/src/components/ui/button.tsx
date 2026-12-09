@@ -1,5 +1,7 @@
-import { ComponentProps, forwardRef } from "react";
-import { cva, VariantProps } from "class-variance-authority";
+import type { ComponentProps} from "react";
+import { forwardRef } from "react";
+import type { VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 
 import { cn } from "../../utils/cn";
 import {

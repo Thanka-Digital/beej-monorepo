@@ -2,5 +2,13 @@
   "name": "@beej/templates",
   "private": true,
   "version": "0.1.0",
-  "description": "Template and feature content for beej-cli. Bundled into the CLI at build time."
+  "description": "Template and feature content for beej-cli. Bundled into the CLI at build time.",
+  "devDependencies": {
+    "eslint": "catalog:",
+    "typescript-eslint": "^8.24.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  }
 }

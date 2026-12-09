@@ -1,5 +1,5 @@
 import Button from "./button";
-import {
+import type {
   colorSchemeForButton,
   paddingVariantForButton,
   variantForButton,
