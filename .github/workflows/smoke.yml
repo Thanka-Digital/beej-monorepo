@@ -1,0 +1,37 @@
+name: Smoke test generated projects
+
+on:
+  pull_request:
+    paths:
+      - "packages/beej-cli/**"
+      - "packages/beej-templates/**"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        features:
+          - "tailwindcss,axios"
+          - "chakra,zustand,axios"
+          - "mantine,jotai,react-query"
+          - "chakra,redux,react-query"
+          # TODO: make more feature combinations
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Scaffold, install and build
+        env:
+          FEATURES: ${{ matrix.features }}
+        run: pnpm --filter @thanka-digital/beej-cli smoke "$FEATURES"

@@ -51,17 +51,6 @@ export async function scaffold(
     "utf-8",
   );
 
-  // const appTsx = path.join(opts.targetDir, "src", "App.tsx");
-  // const withProvider = features
-  //   .filter((f) => f.provider)
-  //   .sort((a, b) => a.provider!.order - b.provider!.order);
-  // for (const f of withProvider) {
-  //   await addImportDeclaration(appTsx, f.provider!.from, [
-  //     f.provider!.component,
-  //   ]);
-  //   await wrapJsxElement(appTsx, "h1", f.provider!.component);
-  // }
-
   await finalizePackageJson(pkgPath, reg.catalog, opts.projectName);
 
   const htmlPath = path.join(opts.targetDir, "index.html");
