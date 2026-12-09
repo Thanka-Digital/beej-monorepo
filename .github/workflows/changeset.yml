@@ -2,7 +2,7 @@ name: Create Changeset files
 
 on:
   pull_request:
-    branches: [dev]
+    branches: [main]
     types: [labeled, synchronize]
   workflow_dispatch:
     inputs:
