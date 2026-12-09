@@ -3,6 +3,8 @@ name: Release the changes of the documentation to github pages
 on:
   push:
     branches: main
+    paths:
+      - "apps/**"
 
   workflow_dispatch:
 
