@@ -62,11 +62,11 @@ export async function addCatalogDependencies(
 export async function finalizePackageJson(
   targetPath: string,
   catalog: Catalog,
-  name: string,
+  opts: { name: string },
 ): Promise<void> {
   const pkg = JSON.parse(await fs.readFile(targetPath, "utf-8"));
   resolveCatalogRefs(pkg, catalog);
-  pkg.name = name;
+  pkg.name = opts.name;
   await fs.writeFile(targetPath, JSON.stringify(pkg, null, 2) + "\n", "utf-8");
 }
 

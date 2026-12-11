@@ -1,9 +1,9 @@
-import type z from "zod";
-import { featureSchema, frameworkSchema } from "./schema.js";
-import { loadCatalog, type Catalog } from "../catalog.js";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { getTemplateRoot } from "../utils/fs-utils.js";
 import path from "node:path";
+import type { z } from "zod";
+import { loadCatalog, type Catalog } from "../catalog.js";
+import { getTemplateRoot } from "../utils/fs-utils.js";
+import { featureSchema, frameworkSchema } from "./schema.js";
 
 export type FrameworkDef = z.infer<typeof frameworkSchema> & { dir: string };
 export type FeatureDef = z.infer<typeof featureSchema> & { dir: string };
@@ -14,17 +14,17 @@ export interface Registry {
   features: FeatureDef[];
 }
 
-function parse<T extends z.ZodType>(scehma: T, file: string): z.infer<T> {
+function parse<T extends z.ZodType>(schema: T, file: string): z.infer<T> {
   let raw: unknown;
   try {
     raw = JSON.parse(readFileSync(file, "utf-8"));
   } catch (e) {
     throw new Error(`Cannot read ${file}: ${(e as Error).message}`);
   }
-  const result = scehma.safeParse(raw);
+  const result = schema.safeParse(raw);
   if (!result.success) {
     const issues = result.error.issues
-      .map((i) => ` - ${i.path.join(".") || "(root)"}: ${i.message}`)
+      .map((i) => `  - ${i.path.join(".") || "(root)"}: ${i.message}`)
       .join("\n");
     throw new Error(`Invalid descriptor ${file}:\n${issues}`);
   }
@@ -41,17 +41,19 @@ const subdirs = (p: string) =>
 export function loadRegistry(root = getTemplateRoot()): Registry {
   const catalog = loadCatalog(root);
 
-  const frameworks = subdirs(path.join(root, "frameworks")).map((name) => {
-    const dir = path.join(root, "frameworks", name);
-    const def = parse(frameworkSchema, path.join(dir, "framework.json"));
-    if (def.id !== name)
-      throw new Error(
-        `frameworks/${name}: id "${def.id} must match the folder name`,
-      );
-    if (!existsSync(path.join(dir, "base")))
-      throw new Error(`frameworks/${name}: missing base/ folder`);
-    return { ...def, dir };
-  });
+  const frameworks: FrameworkDef[] = subdirs(path.join(root, "frameworks")).map(
+    (name) => {
+      const dir = path.join(root, "frameworks", name);
+      const def = parse(frameworkSchema, path.join(dir, "framework.json"));
+      if (def.id !== name)
+        throw new Error(
+          `frameworks/${name}: id "${def.id}" must match the folder name`,
+        );
+      if (!existsSync(path.join(dir, "base")))
+        throw new Error(`frameworks/${name}: missing base/ folder`);
+      return { ...def, dir };
+    },
+  );
 
   const features: FeatureDef[] = [];
   for (const category of subdirs(path.join(root, "features"))) {
@@ -72,33 +74,83 @@ export function loadRegistry(root = getTemplateRoot()): Registry {
 }
 
 function validate(reg: Registry): void {
+  for (const fw of reg.frameworks) validateSlots(fw);
+
   const ids = new Set<string>();
   for (const f of reg.features) {
     if (ids.has(f.id)) throw new Error(`Duplicate feature id "${f.id}"`);
     ids.add(f.id);
   }
+
   for (const f of reg.features) {
-    for (const fw of f.frameworks) {
-      const def = reg.frameworks.find((x) => x.id === fw);
-      if (!def)
-        throw new Error(`Feature "${f.id}" targets unknown framework "${fw}"`);
-      if (!def.categories.some((c) => c.id === f.category)) {
+    for (const [fwId, entry] of Object.entries(f.frameworks)) {
+      const fw = reg.frameworks.find((x) => x.id === fwId);
+      if (!fw)
         throw new Error(
-          `Framework "${fw}" has no "${f.category}" category (needed by "${f.id}")`,
+          `Feature "${f.id}" targets unknown framework "${fwId}"`,
+        );
+      if (!fw.categories.some((c) => c.id === f.category)) {
+        throw new Error(
+          `Framework "${fwId}" has no "${f.category}" category (needed by "${f.id}")`,
         );
       }
+
+      for (const dep of [...entry.dependencies, ...entry.devDependencies]) {
+        if (!reg.catalog[dep]) {
+          throw new Error(
+            `Feature "${f.id}" (${fwId}) needs "${dep}", which is not in catalog/package.json`,
+          );
+        }
+      }
+
+      for (const [slotName, items] of Object.entries(entry.contributes)) {
+        const slot = fw.slots[slotName];
+        if (!slot) {
+          throw new Error(
+            `Feature "${f.id}" contributes to slot "${slotName}", which framework "${fwId}" does not declare`,
+          );
+        }
+        for (const item of items) {
+          const isString = typeof item === "string";
+          if (slot.kind === "lines" && !isString) {
+            throw new Error(
+              `Feature "${f.id}" (${fwId}): slot "${slotName}" is a "lines" slot and takes strings`,
+            );
+          }
+          if (slot.kind === "wrap" && isString) {
+            throw new Error(
+              `Feature "${f.id}" (${fwId}): slot "${slotName}" is a "wrap" slot and takes objects`,
+            );
+          }
+        }
+      }
     }
+
     for (const ref of [...f.requires, ...f.conflicts]) {
       if (!ids.has(ref))
         throw new Error(
           `Feature "${f.id}" references unknown feature "${ref}"`,
         );
     }
-    for (const dep of [...f.dependencies, ...f.devDependencies]) {
-      if (!reg.catalog[dep])
-        throw new Error(
-          `Feature "${f.id}" needs "${dep}", which is not in catalog/package.json`,
-        );
+  }
+}
+
+/** Every declared slot must have its marker exactly once in the framework's base file. */
+function validateSlots(fw: FrameworkDef): void {
+  for (const [name, slot] of Object.entries(fw.slots)) {
+    const file = path.join(fw.dir, "base", slot.file);
+    if (!existsSync(file)) {
+      throw new Error(
+        `Framework "${fw.id}" slot "${name}": base/${slot.file} does not exist`,
+      );
+    }
+    const hits = readFileSync(file, "utf-8")
+      .split(/\r?\n/)
+      .filter((line) => line.trim() === slot.marker.trim()).length;
+    if (hits !== 1) {
+      throw new Error(
+        `Framework "${fw.id}" slot "${name}": expected exactly one "${slot.marker}" in base/${slot.file}, found ${hits}`,
+      );
     }
   }
 }
