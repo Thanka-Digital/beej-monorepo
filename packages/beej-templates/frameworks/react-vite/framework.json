@@ -11,5 +11,19 @@
       "noneLabel": "React Context"
     },
     { "id": "api", "prompt": "Select an API management library:" }
-  ]
+  ],
+  "slots": {
+    "imports": {
+      "kind": "lines",
+      "file": "src/AppProviders.tsx",
+      "marker": "// @beej:imports"
+    },
+    "providers": {
+      "kind": "wrap",
+      "file": "src/AppProviders.tsx",
+      "marker": "// @beej:providers",
+      "child": "{children}",
+      "bare": "<>{children}</>"
+    }
+  }
 }

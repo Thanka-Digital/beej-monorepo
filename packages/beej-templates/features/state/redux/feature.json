@@ -2,11 +2,23 @@
   "id": "redux",
   "category": "state",
   "label": "Redux",
-  "frameworks": ["react-vite"],
-  "dependencies": ["@reduxjs/toolkit", "react-redux"],
-  "provider": {
-    "component": "ReduxProvider",
-    "from": "./provider/ReduxProvider",
-    "order": 10
+  "frameworks": {
+    "react-vite": {
+      "dependencies": [
+        "@reduxjs/toolkit",
+        "react-redux"
+      ],
+      "contributes": {
+        "imports": [
+          "import { ReduxProvider } from \"./provider/ReduxProvider\";"
+        ],
+        "providers": [
+          {
+            "component": "ReduxProvider",
+            "order": 10
+          }
+        ]
+      }
+    }
   }
 }

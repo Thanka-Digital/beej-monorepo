@@ -2,11 +2,22 @@
   "id": "jotai",
   "category": "state",
   "label": "Jotai",
-  "frameworks": ["react-vite"],
-  "dependencies": ["jotai"],
-  "provider": {
-    "component": "JotaiProvider",
-    "from": "./provider/JotaiProvider",
-    "order": 10
+  "frameworks": {
+    "react-vite": {
+      "dependencies": [
+        "jotai"
+      ],
+      "contributes": {
+        "imports": [
+          "import { JotaiProvider } from \"./provider/JotaiProvider\";"
+        ],
+        "providers": [
+          {
+            "component": "JotaiProvider",
+            "order": 10
+          }
+        ]
+      }
+    }
   }
 }
