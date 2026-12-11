@@ -2,6 +2,11 @@
   "id": "zustand",
   "category": "state",
   "label": "Zustand",
-  "frameworks": ["react-vite"],
-  "dependencies": ["zustand"]
+  "frameworks": {
+    "react-vite": {
+      "dependencies": [
+        "zustand"
+      ]
+    }
+  }
 }

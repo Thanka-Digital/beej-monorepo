@@ -75,10 +75,7 @@ async function main() {
   for (const category of fw.categories) {
     const options = reg.features
       .filter(
-        (f) =>
-          f.category === category.id &&
-          f.frameworks.includes(fw.id) &&
-          !f.hidden,
+        (f) => f.category === category.id && fw.id in f.frameworks && !f.hidden,
       )
       .map((f) => ({ value: f.id, label: f.label }));
     if (!category.required)

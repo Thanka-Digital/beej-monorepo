@@ -8,7 +8,8 @@ import {
   useHover,
   useInteractions,
 } from "@floating-ui/react";
-import { PropsWithChildren, useRef, useState } from "react";
+import type { PropsWithChildren} from "react";
+import { useRef, useState } from "react";
 
 interface ITooltipProps
   extends Pick<FormComponentVariantProps, "bgColor" | "textColor"> {

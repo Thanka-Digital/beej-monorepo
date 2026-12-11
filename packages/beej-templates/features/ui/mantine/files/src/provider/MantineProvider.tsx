@@ -1,5 +1,5 @@
 import "@mantine/core/styles.css";
-import { PropsWithChildren } from "react";
+import type { PropsWithChildren } from "react";
 
 import { MantineProvider } from "@mantine/core";
 import { customTheme } from "../theme/theme";

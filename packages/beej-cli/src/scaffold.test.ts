@@ -46,6 +46,12 @@ it.each(combos)("scaffolds $ui + $state + $api", async ({ ui, state, api }) => {
     const packageJson = JSON.parse(
       await readFile(path.join(targetDir, "package.json"), "utf-8"),
     );
+    const textFile = /\.(tsx?|jsx?|mjs|vue|svelte|astro|json|html|css)$/;
+    for (const rel of Object.keys(files)) {
+      if (!textFile.test(rel)) continue;
+      const text = await readFile(path.join(targetDir, rel), "utf-8");
+      expect(text, rel).not.toContain("@beej:");
+    }
     expect({ files, packageJson }).toMatchSnapshot();
   } finally {
     await rm(dir, { recursive: true, force: true });

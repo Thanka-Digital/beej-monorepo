@@ -1,4 +1,4 @@
-import { createListCollection, SelectRootProps } from "@chakra-ui/react";
+import { createListCollection, type SelectRootProps } from "@chakra-ui/react";
 import {
   SelectContent,
   SelectItem,

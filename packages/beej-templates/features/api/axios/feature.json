@@ -2,6 +2,11 @@
   "id": "axios",
   "category": "api",
   "label": "Axios",
-  "frameworks": ["react-vite"],
-  "dependencies": ["axios"]
+  "frameworks": {
+    "react-vite": {
+      "dependencies": [
+        "axios"
+      ]
+    }
+  }
 }

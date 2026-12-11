@@ -16,7 +16,7 @@ export function resolveSelection(
 
   const byCategory = new Map<string, string>();
   for (const f of chosen) {
-    if (!f.frameworks.includes(fw.id))
+    if (!(fw.id in f.frameworks))
       throw new Error(`"${f.id}" does not support ${fw.id}`);
     const prev = byCategory.get(f.category);
     if (prev)

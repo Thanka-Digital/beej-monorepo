@@ -2,12 +2,27 @@
   "id": "mantine",
   "category": "ui",
   "label": "Mantine",
-  "frameworks": ["react-vite"],
-  "dependencies": ["@mantine/core", "@mantine/hooks"],
-  "devDependencies": ["postcss-preset-mantine", "postcss-simple-vars"],
-  "provider": {
-    "component": "MProvider",
-    "from": "./provider/MantineProvider",
-    "order": 20
+  "frameworks": {
+    "react-vite": {
+      "dependencies": [
+        "@mantine/core",
+        "@mantine/hooks"
+      ],
+      "devDependencies": [
+        "postcss-preset-mantine",
+        "postcss-simple-vars"
+      ],
+      "contributes": {
+        "imports": [
+          "import { MProvider } from \"./provider/MantineProvider\";"
+        ],
+        "providers": [
+          {
+            "component": "MProvider",
+            "order": 20
+          }
+        ]
+      }
+    }
   }
 }
