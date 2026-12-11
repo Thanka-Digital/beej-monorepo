@@ -1,5 +1,11 @@
 # @beej/eslint-config
 
+## 0.1.0
+
+### Minor Changes
+
+- 0990209: feat: add smoke test workflow and script for beej-cli
+
 ## 0.0.2
 
 ### Patch Changes

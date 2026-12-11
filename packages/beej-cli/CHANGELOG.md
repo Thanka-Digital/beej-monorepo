@@ -1,5 +1,11 @@
 # @thanka-digital/beej-cli
 
+## 0.5.0
+
+### Minor Changes
+
+- 0990209: feat: add smoke test workflow and script for beej-cli
+
 ## 0.4.0
 
 ### Minor Changes
