@@ -10,14 +10,16 @@
         "clsx",
         "tailwind-merge"
       ],
-      "devDependencies": [
-        "tailwindcss",
-        "postcss",
-        "autoprefixer"
-      ],
-      "overlays": [
-        "files.react"
-      ]
+      "devDependencies": ["tailwindcss", "postcss", "autoprefixer"],
+      "overlays": ["files.react"]
+    },
+    "vue-vite": {
+      "devDependencies": ["tailwindcss", "@tailwindcss/vite"],
+      "contributes": {
+        "viteImports": ["import tailwindcss from '@tailwindcss/vite'"],
+        "vitePlugins": ["tailwindcss(),"],
+        "imports": ["import './assets/main.css'"]
+      }
     }
   }
 }
