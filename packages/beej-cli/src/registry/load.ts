@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
-import { loadCatalog, type Catalog } from "../catalog.js";
+import { loadCatalog, loadFrameworkCatalog, type Catalog } from "../catalog.js";
 import { getTemplateRoot } from "../utils/fs-utils.js";
 import { featureSchema, frameworkSchema } from "./schema.js";
 
@@ -9,7 +9,10 @@ export type FrameworkDef = z.infer<typeof frameworkSchema> & { dir: string };
 export type FeatureDef = z.infer<typeof featureSchema> & { dir: string };
 export interface Registry {
   root: string;
+  /** Shared catalog */
   catalog: Catalog;
+  /** Shared catalog + each framework's overrides, keyed by framework id */
+  catalogs: Record<string, Catalog>;
   frameworks: FrameworkDef[];
   features: FeatureDef[];
 }
@@ -69,8 +72,13 @@ export function loadRegistry(root = getTemplateRoot()): Registry {
     }
   }
 
-  validate({ root, catalog, frameworks, features });
-  return { root, catalog, frameworks, features };
+  const catalogs = Object.fromEntries(
+    frameworks.map((fw) => [fw.id, loadFrameworkCatalog(catalog, fw.dir)]),
+  );
+
+  const reg: Registry = { root, catalog, catalogs, frameworks, features };
+  validate(reg);
+  return reg;
 }
 
 function validate(reg: Registry): void {
@@ -95,10 +103,18 @@ function validate(reg: Registry): void {
         );
       }
 
-      for (const dep of [...entry.dependencies, ...entry.devDependencies]) {
-        if (!reg.catalog[dep]) {
+      for (const overlay of entry.overlays ?? []) {
+        if (!existsSync(path.join(f.dir, overlay))) {
           throw new Error(
-            `Feature "${f.id}" (${fwId}) needs "${dep}", which is not in catalog/package.json`,
+            `Feature "${f.id}" (${fwId}): overlay folder "${overlay}" does not exist`,
+          );
+        }
+      }
+
+      for (const dep of [...entry.dependencies, ...entry.devDependencies]) {
+        if (!reg.catalogs[fwId]?.[dep]) {
+          throw new Error(
+            `Feature "${f.id}" (${fwId}) needs "${dep}", which is in neither catalog/package.json nor frameworks/${fwId}/catalog.json`,
           );
         }
       }
@@ -135,8 +151,17 @@ function validate(reg: Registry): void {
   }
 }
 
-/** Every declared slot must have its marker exactly once in the framework's base file. */
+/** Every declared slot has its marker exactly once in the base file; every replacement's text exists. */
 function validateSlots(fw: FrameworkDef): void {
+  for (const r of fw.nameReplacements) {
+    const file = path.join(fw.dir, "base", r.file);
+    if (!existsSync(file) || !readFileSync(file, "utf-8").includes(r.find)) {
+      throw new Error(
+        `Framework "${fw.id}": nameReplacement text "${r.find}" not found in base/${r.file}`,
+      );
+    }
+  }
+
   for (const [name, slot] of Object.entries(fw.slots)) {
     const file = path.join(fw.dir, "base", slot.file);
     if (!existsSync(file)) {

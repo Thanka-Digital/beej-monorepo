@@ -18,7 +18,10 @@
             "order": 10
           }
         ]
-      }
+      },
+      "overlays": [
+        "files.react"
+      ]
     }
   }
 }

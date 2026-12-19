@@ -92,7 +92,7 @@ exports[`scaffolds 'chakra' + 'jotai' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'chakra' + 'jotai' + 'react-query' 1`] = `
+exports[`scaffolds 'chakra' + 'jotai' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -274,7 +274,7 @@ exports[`scaffolds 'chakra' + 'none' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'chakra' + 'none' + 'react-query' 1`] = `
+exports[`scaffolds 'chakra' + 'none' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -458,7 +458,7 @@ exports[`scaffolds 'chakra' + 'redux' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'chakra' + 'redux' + 'react-query' 1`] = `
+exports[`scaffolds 'chakra' + 'redux' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -644,7 +644,7 @@ exports[`scaffolds 'chakra' + 'zustand' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'chakra' + 'zustand' + 'react-query' 1`] = `
+exports[`scaffolds 'chakra' + 'zustand' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -803,7 +803,7 @@ exports[`scaffolds 'mantine' + 'jotai' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'mantine' + 'jotai' + 'react-query' 1`] = `
+exports[`scaffolds 'mantine' + 'jotai' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -935,7 +935,7 @@ exports[`scaffolds 'mantine' + 'none' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'mantine' + 'none' + 'react-query' 1`] = `
+exports[`scaffolds 'mantine' + 'none' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -1069,7 +1069,7 @@ exports[`scaffolds 'mantine' + 'redux' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'mantine' + 'redux' + 'react-query' 1`] = `
+exports[`scaffolds 'mantine' + 'redux' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -1205,7 +1205,7 @@ exports[`scaffolds 'mantine' + 'zustand' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'mantine' + 'zustand' + 'react-query' 1`] = `
+exports[`scaffolds 'mantine' + 'zustand' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -1350,7 +1350,7 @@ exports[`scaffolds 'tailwindcss' + 'jotai' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'tailwindcss' + 'jotai' + 'react-query' 1`] = `
+exports[`scaffolds 'tailwindcss' + 'jotai' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -1504,7 +1504,7 @@ exports[`scaffolds 'tailwindcss' + 'none' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'tailwindcss' + 'none' + 'react-query' 1`] = `
+exports[`scaffolds 'tailwindcss' + 'none' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -1660,7 +1660,7 @@ exports[`scaffolds 'tailwindcss' + 'redux' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'tailwindcss' + 'redux' + 'react-query' 1`] = `
+exports[`scaffolds 'tailwindcss' + 'redux' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",
@@ -1818,7 +1818,7 @@ exports[`scaffolds 'tailwindcss' + 'zustand' + 'axios' 1`] = `
 }
 `;
 
-exports[`scaffolds 'tailwindcss' + 'zustand' + 'react-query' 1`] = `
+exports[`scaffolds 'tailwindcss' + 'zustand' + 'tanstack-query' 1`] = `
 {
   "files": {
     ".gitignore": "f973960574",

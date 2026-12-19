@@ -78,7 +78,7 @@ function fillSlot(
 
   const rendered =
     slot.kind === "lines"
-      ? renderLines(items, name)
+      ? renderLines(items.length > 0 ? items : (slot.fallback ?? []), name)
       : renderWrap(slot, items, name);
   lines.splice(at, 1, ...rendered.map((line) => (line ? indent + line : line)));
   return lines.join(eol);

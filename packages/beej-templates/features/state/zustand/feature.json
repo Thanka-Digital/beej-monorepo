@@ -6,6 +6,9 @@
     "react-vite": {
       "dependencies": [
         "zustand"
+      ],
+      "overlays": [
+        "files.react"
       ]
     }
   }

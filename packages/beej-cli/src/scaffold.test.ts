@@ -7,7 +7,7 @@ import { scaffold } from "./scaffold.js";
 
 const UI = ["chakra", "tailwindcss", "mantine"];
 const STATE = ["none", "zustand", "jotai", "redux"];
-const API = ["axios", "react-query"];
+const API = ["axios", "tanstack-query"];
 const combos = UI.flatMap((ui) =>
   STATE.flatMap((state) => API.map((api) => ({ ui, state, api }))),
 );
