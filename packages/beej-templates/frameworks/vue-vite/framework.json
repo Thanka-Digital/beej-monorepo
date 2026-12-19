@@ -1,0 +1,66 @@
+{
+  "id": "vue-vite",
+  "label": "Vue (vite)",
+  "status": "stable",
+  "categories": [
+    {
+      "id": "ui",
+      "prompt": "Select UI library",
+      "required": false,
+      "noneLabel": "None (plain CSS)"
+    },
+    {
+      "id": "state",
+      "prompt": "Select a state management library:",
+      "required": false,
+      "noneLabel": "None"
+    },
+    {
+      "id": "router",
+      "prompt": "Add a router?",
+      "required": false,
+      "noneLabel": "No router"
+    },
+    {
+      "id": "api",
+      "prompt": "Select an API management library:"
+    }
+  ],
+  "slots": {
+    "imports": {
+      "kind": "lines",
+      "file": "src/main.ts",
+      "marker": "// @beej:imports"
+    },
+    "plugins": {
+      "kind": "lines",
+      "file": "src/main.ts",
+      "marker": "// @beej:plugins"
+    },
+    "app": {
+      "kind": "lines",
+      "file": "src/App.vue",
+      "marker": "<!-- @beej:app -->",
+      "fallback": [
+        "<h1>Hello World!</h1>"
+      ]
+    },
+    "viteImports": {
+      "kind": "lines",
+      "file": "vite.config.ts",
+      "marker": "// @beej:vite-imports"
+    },
+    "vitePlugins": {
+      "kind": "lines",
+      "file": "vite.config.ts",
+      "marker": "// @beej:vite-plugins"
+    }
+  },
+  "nameReplacements": [
+    {
+      "file": "index.html",
+      "find": "<title>Vite App</title>",
+      "with": "<title>{name}</title>"
+    }
+  ]
+}

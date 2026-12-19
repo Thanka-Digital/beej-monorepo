@@ -1,0 +1,23 @@
+{
+  "id": "vue-router",
+  "category": "router",
+  "label": "Vue Router",
+  "frameworks": {
+    "vue-vite": {
+      "dependencies": [
+        "vue-router"
+      ],
+      "contributes": {
+        "imports": [
+          "import router from './router'"
+        ],
+        "plugins": [
+          "app.use(router)"
+        ],
+        "app": [
+          "<RouterView />"
+        ]
+      }
+    }
+  }
+}

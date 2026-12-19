@@ -1,0 +1,48 @@
+{
+  "id": "next",
+  "label": "Next.js",
+  "status": "coming-soon",
+  "categories": [
+    {
+      "id": "ui",
+      "prompt": "Select UI library",
+      "required": false,
+      "noneLabel": "None (plain CSS)"
+    },
+    {
+      "id": "state",
+      "prompt": "Select a state management library:",
+      "required": false,
+      "noneLabel": "None"
+    },
+    {
+      "id": "api",
+      "prompt": "Select an API management library:"
+    }
+  ],
+  "slots": {
+    "imports": {
+      "kind": "lines",
+      "file": "src/app/layout.tsx",
+      "marker": "// @beej:imports"
+    },
+    "providers": {
+      "kind": "wrap",
+      "file": "src/app/layout.tsx",
+      "marker": "{/* @beej:providers */}",
+      "child": "{children}"
+    },
+    "css": {
+      "kind": "lines",
+      "file": "src/app/globals.css",
+      "marker": "/* @beej:css */"
+    }
+  },
+  "nameReplacements": [
+    {
+      "file": "src/app/layout.tsx",
+      "find": "title: \"base\"",
+      "with": "title: \"{name}\""
+    }
+  ]
+}
