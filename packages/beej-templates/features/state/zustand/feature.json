@@ -4,12 +4,9 @@
   "label": "Zustand",
   "frameworks": {
     "react-vite": {
-      "dependencies": [
-        "zustand"
-      ],
-      "overlays": [
-        "files.react"
-      ]
-    }
+      "dependencies": ["zustand"],
+      "overlays": ["files.react"]
+    },
+    "next": { "dependencies": ["zustand"], "overlays": ["files.react"] }
   }
 }

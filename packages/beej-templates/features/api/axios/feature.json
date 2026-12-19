@@ -6,6 +6,7 @@
     "react-vite": {
       "dependencies": ["axios"]
     },
-    "vue-vite": { "dependencies": ["axios"] }
+    "vue-vite": { "dependencies": ["axios"] },
+    "next": { "dependencies": ["axios"] }
   }
 }

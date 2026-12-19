@@ -20,6 +20,10 @@
         "vitePlugins": ["tailwindcss(),"],
         "imports": ["import './assets/main.css'"]
       }
+    },
+    "next": {
+      "devDependencies": ["tailwindcss", "@tailwindcss/postcss"],
+      "contributes": { "css": ["@import \"tailwindcss\";"] }
     }
   }
 }

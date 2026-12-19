@@ -4,9 +4,7 @@
   "label": "Jotai",
   "frameworks": {
     "react-vite": {
-      "dependencies": [
-        "jotai"
-      ],
+      "dependencies": ["jotai"],
       "contributes": {
         "imports": [
           "import { JotaiProvider } from \"./provider/JotaiProvider\";"
@@ -18,9 +16,17 @@
           }
         ]
       },
-      "overlays": [
-        "files.react"
-      ]
+      "overlays": ["files.react"]
+    },
+    "next": {
+      "dependencies": ["jotai"],
+      "overlays": ["files.react", "files.next"],
+      "contributes": {
+        "imports": [
+          "import { JotaiProvider } from \"@/provider/JotaiProvider\";"
+        ],
+        "providers": [{ "component": "JotaiProvider", "order": 10 }]
+      }
     }
   }
 }
