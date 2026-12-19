@@ -3,7 +3,7 @@
 exports[`loads and validates every descriptor 1`] = `
 [
   "api/axios",
-  "api/react-query",
+  "api/tanstack-query",
   "state/jotai",
   "state/redux",
   "state/zustand",

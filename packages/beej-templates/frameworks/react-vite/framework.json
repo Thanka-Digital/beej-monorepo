@@ -25,5 +25,12 @@
       "child": "{children}",
       "bare": "<>{children}</>"
     }
-  }
+  },
+  "nameReplacements": [
+    {
+      "file": "index.html",
+      "find": "<title>base</title>",
+      "with": "<title>{name}</title>"
+    }
+  ]
 }

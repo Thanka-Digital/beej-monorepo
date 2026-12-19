@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { loadRegistry, type Registry } from "./registry/load.js";
 import { resolveSelection } from "./registry/resolve.js";
 import type { Contribution } from "./registry/schema.js";
 import { applySlots } from "./slots/apply.js";
+import { applyNameReplacements } from "./slots/replace.js";
 import {
   addCatalogDependencies,
   copyLayer,
@@ -37,7 +37,7 @@ export async function scaffold(
     const entry = feature.frameworks[fw.id]!;
     log(`Configuring ${feature.label}...`);
 
-    for (const sub of ["files", `files.${fw.id}`]) {
+    for (const sub of entry.overlays ?? [`files.${fw.id}`]) {
       const src = path.join(feature.dir, sub);
       if (existsSync(src))
         await copyLayer(src, opts.targetDir, feature.id, claimed);
@@ -57,16 +57,12 @@ export async function scaffold(
     contributions,
   });
 
-  await finalizePackageJson(pkgPath, reg.catalog, { name: opts.projectName });
-
-  const htmlPath = path.join(opts.targetDir, "index.html");
-  if (existsSync(htmlPath)) {
-    const html = await readFile(htmlPath, "utf-8");
-    // projectName is validated to [a-z0-9._-], so no HTML escaping is needed
-    await writeFile(
-      htmlPath,
-      html.replace("<title>base</title>", `<title>${opts.projectName}</title>`),
-      "utf-8",
-    );
-  }
+  await finalizePackageJson(pkgPath, reg.catalogs[fw.id]!, {
+    name: opts.projectName,
+  });
+  await applyNameReplacements(
+    opts.targetDir,
+    fw.nameReplacements,
+    opts.projectName,
+  );
 }

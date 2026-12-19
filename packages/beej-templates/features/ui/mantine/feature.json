@@ -22,7 +22,10 @@
             "order": 20
           }
         ]
-      }
+      },
+      "overlays": [
+        "files.react"
+      ]
     }
   }
 }

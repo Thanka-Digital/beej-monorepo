@@ -17,12 +17,15 @@ const marker = z
   .min(1)
   .refine((m) => m.includes("@beej:"), 'must contain "@beej:"');
 
-// ---- Slots (declared by a framework) -----------------------------------
-
 export const slotSchema = z.discriminatedUnion("kind", [
-  // Ordered, de-duplicated lines inserted at the marker (imports, plugins, modules, css...)
-  z.object({ kind: z.literal("lines"), file: relPath, marker }).strict(),
-  // Nested wrappers around a child (React/Next providers, Svelte layouts...)
+  z
+    .object({
+      kind: z.literal("lines"),
+      file: relPath,
+      marker,
+      fallback: z.array(z.string().min(1)).optional(),
+    })
+    .strict(),
   z
     .object({
       kind: z.literal("wrap"),
@@ -44,9 +47,7 @@ export type WrapSlotDef = Extract<SlotDef, { kind: "wrap" }>;
 export const wrapItemSchema = z
   .object({
     component: z.string().min(1),
-    /** Lower wraps outside. Convention: state 10, ui 20, api 30. */
     order: z.number().int().default(50),
-    /** Raw props text appended to the opening tag, e.g. "store={store}" */
     props: z.string().optional(),
   })
   .strict();
@@ -75,8 +76,24 @@ export const frameworkSchema = z
       )
       .min(1),
     slots: z.record(slotName, slotSchema).default({}),
+    /** Literal text in the base that carries the starter's name, replaced by the project name */
+    nameReplacements: z
+      .array(
+        z
+          .object({
+            file: relPath,
+            find: z.string().min(1),
+            /** "{name}" is replaced by the project name */
+            with: z.string(),
+          })
+          .strict(),
+      )
+      .default([]),
   })
   .strict();
+export type NameReplacement = z.infer<
+  typeof frameworkSchema
+>["nameReplacements"][number];
 
 // ---- Feature ------------------------------------------------------------
 
@@ -84,6 +101,11 @@ export const frameworkEntrySchema = z
   .object({
     dependencies: z.array(z.string()).default([]),
     devDependencies: z.array(z.string()).default([]),
+    /**
+     * Folders inside the feature that are copied for this framework, in order (later wins).
+     * Defaults to ["files.<framework>"]. List a shared folder explicitly, e.g. ["files.react", "files.next"].
+     */
+    overlays: z.array(z.string().regex(/^files\.[a-z0-9-]+$/)).optional(),
     /** slot name -> what this feature adds to that slot */
     contributes: z.record(slotName, z.array(contributionSchema)).default({}),
   })
