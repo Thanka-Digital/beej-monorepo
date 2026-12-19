@@ -1,7 +1,7 @@
 {
   "id": "next",
   "label": "Next.js",
-  "status": "coming-soon",
+  "status": "stable",
   "categories": [
     {
       "id": "ui",
