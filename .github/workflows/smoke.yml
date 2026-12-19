@@ -16,11 +16,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        features:
-          - "tailwindcss,axios"
-          - "chakra,zustand,axios"
-          - "mantine,jotai,tanstack-query"
-          - "chakra,redux,tanstack-query"
+        include:
+          - { framework: react-vite, features: "tailwindcss,axios" }
+          - { framework: react-vite, features: "chakra,zustand,axios" }
+          - {
+              framework: vue-vite,
+              features: "tailwindcss,pinia,vue-router,tanstack-query",
+            }
+          - { framework: vue-vite, features: "axios" }
+          - { framework: next, features: "tailwindcss,jotai,tanstack-query" }
+          - { framework: next, features: "zustand,axios" }
 
     steps:
       - uses: actions/checkout@v4
@@ -32,5 +37,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Scaffold, install and build
         env:
+          FRAMEWORK: ${{ matrix.framework }}
           FEATURES: ${{ matrix.features }}
-        run: pnpm --filter @thanka-digital/beej-cli smoke "$FEATURES"
+        run: pnpm --filter @thanka-digital/beej-cli smoke "$FRAMEWORK" "$FEATURES"
