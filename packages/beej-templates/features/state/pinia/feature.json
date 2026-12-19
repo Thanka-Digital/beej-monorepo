@@ -1,0 +1,20 @@
+{
+  "id": "pinia",
+  "category": "state",
+  "label": "Pinia",
+  "frameworks": {
+    "vue-vite": {
+      "dependencies": [
+        "pinia"
+      ],
+      "contributes": {
+        "imports": [
+          "import { createPinia } from 'pinia'"
+        ],
+        "plugins": [
+          "app.use(createPinia())"
+        ]
+      }
+    }
+  }
+}

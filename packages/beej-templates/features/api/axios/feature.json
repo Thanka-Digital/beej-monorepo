@@ -4,9 +4,8 @@
   "label": "Axios",
   "frameworks": {
     "react-vite": {
-      "dependencies": [
-        "axios"
-      ]
-    }
+      "dependencies": ["axios"]
+    },
+    "vue-vite": { "dependencies": ["axios"] }
   }
 }

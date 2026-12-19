@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "@types/node": "^26.6.11",
+    "tailwindcss": "^4.3.5"
+  }
+}

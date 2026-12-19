@@ -19,9 +19,8 @@ jobs:
         features:
           - "tailwindcss,axios"
           - "chakra,zustand,axios"
-          - "mantine,jotai,react-query"
-          - "chakra,redux,react-query"
-          # TODO: make more feature combinations
+          - "mantine,jotai,tanstack-query"
+          - "chakra,redux,tanstack-query"
 
     steps:
       - uses: actions/checkout@v4
